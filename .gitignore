@@ -1,0 +1,7 @@
+venv/
+__pycache__/
+.ipynb_checkpoints/
+data/
+.env
+models/*.pkl
+!models/xgboost_tuned_final.pkl

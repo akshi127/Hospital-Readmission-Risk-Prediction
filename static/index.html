@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>30-day readmission risk</title>
+<style>
+  :root { --paper:#f7f9fa; --card:#fff; --ink:#15222c; --muted:#58697a; --line:#d6dee5; --teal:#0b6e69; --alert:#b4412f; --ok:#2f7d4f; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--paper); color:var(--ink); font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif; }
+  main { max-width:880px; margin:0 auto; padding:32px 16px 80px; }
+  h1 { font:600 1.9rem/1.2 Georgia,"Times New Roman",serif; margin:0 0 6px; }
+  .lede { color:var(--muted); margin:0 0 24px; max-width:62ch; }
+  fieldset { background:var(--card); border:1px solid var(--line); border-radius:6px; margin:0 0 14px; padding:12px 16px 16px; }
+  legend { font-weight:600; padding:0 6px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:12px 14px; }
+  label { display:flex; flex-direction:column; gap:3px; font-size:.88rem; color:var(--muted); }
+  input, select { font:inherit; color:var(--ink); background:#fff; border:1px solid var(--line); border-radius:4px; padding:7px 8px; }
+  input:focus-visible, select:focus-visible, button:focus-visible, summary:focus-visible { outline:3px solid var(--teal); outline-offset:1px; }
+  summary { cursor:pointer; font-weight:600; padding:4px 0; }
+  details .grid { margin-top:12px; }
+  button { font:inherit; font-weight:600; background:var(--teal); color:#fff; border:0; border-radius:4px; padding:11px 22px; cursor:pointer; }
+  #error { display:none; white-space:pre-line; color:var(--alert); margin:12px 0 0; }
+  #result { display:none; background:var(--card); border:1px solid var(--line); border-radius:6px; padding:20px; margin-top:20px; }
+  #verdict { font:600 1.5rem Georgia,serif; margin:0 0 14px; }
+  #verdict.flag { color:var(--alert); } #verdict.clear { color:var(--ok); }
+  .gauge { position:relative; height:14px; background:#e6ecf0; border-radius:7px; margin:26px 0 8px; }
+  .fill { height:100%; border-radius:7px; background:var(--teal); width:0; transition:width .5s ease; }
+  .mark { position:absolute; top:-7px; width:2px; height:28px; background:var(--ink); }
+  .mark span { position:absolute; bottom:30px; left:-34px; width:70px; text-align:center; font-size:.78rem; color:var(--muted); }
+  .big { font-size:1.1rem; margin:0 0 4px; }
+  .big b { font:600 1.4rem Georgia,serif; color:var(--teal); }
+  .note { color:var(--muted); font-size:.85rem; max-width:70ch; }
+  @media (prefers-reduced-motion:reduce) { .fill { transition:none; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>30-day readmission risk</h1>
+  <p class="lede">Enter a discharged patient's details. The model scores how likely they are to return within 30 days, and flags patients in the top 20% of risk for follow-up.</p>
+
+  <form id="form"></form>
+  <p id="error" role="alert"></p>
+
+  <section id="result" aria-live="polite">
+    <p id="verdict"></p>
+    <div class="gauge"><div class="fill"></div><div class="mark"><span>flag line <b id="thr"></b></span></div></div>
+    <p class="big">Estimated chance of readmission within 30 days: <b id="prob"></b></p>
+    <p>Risk score: <b id="score"></b></p>
+    <p class="note">The risk score is the model's ranking scale, and the gauge and flag line use it. The estimated chance is that score corrected for class weighting during training. It is approximate and reflects US hospital data from 1999 to 2008. The flag line is the score that separates the top 20% of patients in the held-out test set. Educational demo, not medical advice.</p>
+  </section>
+</main>
+
+<script>
+const MEDS = ['metformin','repaglinide','nateglinide','chlorpropamide','glimepiride','acetohexamide','glipizide','glyburide','tolbutamide','pioglitazone','rosiglitazone','acarbose','miglitol','troglitazone','tolazamide','examide','citoglipton','glyburide-metformin','glipizide-metformin','glimepiride-pioglitazone','metformin-rosiglitazone','metformin-pioglitazone'];
+
+const sel = (name,label,def) => ({name,label,def,type:'select'});
+const num = (name,label,def,min,max) => ({name,label,def,min,max,type:'number'});
+const txt = (name,label,def) => ({name,label,def,type:'text'});
+
+const GROUPS = [
+  ['Patient', [sel('age','Age band','[70-80)'), sel('gender','Gender','Female'), sel('race','Race','Caucasian')]],
+  ['Admission', [sel('admission_type_desc','Admission type','Emergency'), sel('admission_source_desc','Admission source','Physician Referral'), sel('discharge_disposition_desc','Discharged to','Discharged to home'), sel('medical_specialty','Admitting specialty','Cardiology')]],
+  ['This stay', [num('time_in_hospital','Days in hospital',3,1,14), num('num_lab_procedures','Lab procedures',44,0,150), num('num_procedures','Other procedures',1,0,10), num('num_medications','Medications given',12,0,90), num('number_diagnoses','Diagnoses recorded',7,1,16)]],
+  ['Visits in the year before admission', [num('number_outpatient','Outpatient visits',0,0,60), num('number_emergency','Emergency visits',0,0,60), num('number_inpatient','Inpatient stays',1,0,30)]],
+  ['Diagnoses (ICD-9 codes)', [txt('diag_1','Primary','410'), txt('diag_2','Secondary','250.01'), txt('diag_3','Additional','486')]],
+  ['Labs and diabetes care', [sel('A1Cresult','HbA1c result (None = not measured)','>8'), sel('max_glu_serum','Glucose serum (None = not measured)','None'), sel('change','Diabetes medication changed','Ch'), sel('diabetesMed','On diabetes medication','Yes'), sel('insulin','Insulin','Steady')]],
+];
+
+const form = document.getElementById('form');
+
+function field(f, options) {
+  const label = document.createElement('label');
+  label.append(f.label);
+  const el = document.createElement(f.type === 'select' ? 'select' : 'input');
+  if (f.type === 'select') {
+    for (const o of (options[f.name] || ['No'])) el.add(new Option(o, o));
+    if (![...el.options].some(o => o.value === f.def)) el.selectedIndex = 0; else el.value = f.def;
+  } else {
+    el.type = f.type; el.value = f.def;
+    if (f.type === 'number') { el.min = f.min; el.max = f.max; }
+  }
+  el.name = f.name; el.required = true;
+  label.append(el);
+  return label;
+}
+
+function group(title, fields, options) {
+  const fs = document.createElement('fieldset');
+  const lg = document.createElement('legend'); lg.textContent = title; fs.append(lg);
+  const grid = document.createElement('div'); grid.className = 'grid';
+  fields.forEach(f => grid.append(field(f, options)));
+  fs.append(grid);
+  return fs;
+}
+
+async function init() {
+  const options = await (await fetch('/options')).json();
+  GROUPS.forEach(([t, fs]) => form.append(group(t, fs, options)));
+
+  const details = document.createElement('details');
+  details.className = 'meds';
+  const sum = document.createElement('summary'); sum.textContent = 'Other diabetes medications (default: not prescribed)';
+  const grid = document.createElement('div'); grid.className = 'grid';
+  MEDS.forEach(m => grid.append(field(sel(m, m, 'No'), options)));
+  details.append(sum, grid);
+  const fs = document.createElement('fieldset'); fs.append(details);
+  form.append(fs);
+
+  const btn = document.createElement('button'); btn.type = 'submit'; btn.textContent = 'Calculate risk';
+  form.append(btn);
+}
+
+function errorText(d) {
+  const x = d.detail;
+  if (typeof x === 'string') return x;
+  if (Array.isArray(x)) return x.map(e => e.loc.slice(1).join('.') + ': ' + e.msg).join('\n');
+  return 'The request failed.';
+}
+
+form.addEventListener('submit', async e => {
+  e.preventDefault();
+  const err = document.getElementById('error'); err.style.display = 'none';
+  const body = {};
+  for (const el of form.elements) {
+    if (el.name) body[el.name] = el.type === 'number' ? Number(el.value) : el.value.trim();
+  }
+  try {
+    const res = await fetch('/predict-readmission-risk', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)});
+    const d = await res.json();
+    if (!res.ok) throw new Error(errorText(d));
+    const v = document.getElementById('verdict');
+    v.textContent = d.flag_for_follow_up ? 'Flag for follow-up' : 'Not flagged';
+    v.className = d.flag_for_follow_up ? 'flag' : 'clear';
+    document.getElementById('prob').textContent =
+      d.estimated_probability != null ? (d.estimated_probability * 100).toFixed(1) + '%' : 'not available';
+    document.getElementById('score').textContent = d.risk_score.toFixed(3);
+    document.getElementById('thr').textContent = d.threshold_used.toFixed(3);
+    document.querySelector('.fill').style.width = Math.min(100, d.risk_score * 100) + '%';
+    document.querySelector('.mark').style.left = Math.min(100, d.threshold_used * 100) + '%';
+    document.getElementById('result').style.display = 'block';
+  } catch (ex) {
+    err.textContent = ex.message; err.style.display = 'block';
+  }
+});
+
+init().catch(() => { form.textContent = 'Could not load form options. Is the API running?'; });
+</script>
+</body>
+</html>

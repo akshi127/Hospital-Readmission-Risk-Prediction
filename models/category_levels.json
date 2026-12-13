@@ -1,0 +1,275 @@
+{
+  "race": [
+    "AfricanAmerican",
+    "Asian",
+    "Caucasian",
+    "Hispanic",
+    "Other",
+    "Unknown"
+  ],
+  "gender": [
+    "Female",
+    "Male",
+    "Unknown/Invalid"
+  ],
+  "medical_specialty": [
+    "AllergyandImmunology",
+    "Anesthesiology",
+    "Anesthesiology-Pediatric",
+    "Cardiology",
+    "Cardiology-Pediatric",
+    "DCPTEAM",
+    "Dentistry",
+    "Dermatology",
+    "Emergency/Trauma",
+    "Endocrinology",
+    "Endocrinology-Metabolism",
+    "Family/GeneralPractice",
+    "Gastroenterology",
+    "Gynecology",
+    "Hematology",
+    "Hematology/Oncology",
+    "Hospitalist",
+    "InfectiousDiseases",
+    "InternalMedicine",
+    "Nephrology",
+    "Neurology",
+    "Neurophysiology",
+    "Obsterics&Gynecology-GynecologicOnco",
+    "Obstetrics",
+    "ObstetricsandGynecology",
+    "Oncology",
+    "Ophthalmology",
+    "Orthopedics",
+    "Orthopedics-Reconstructive",
+    "Osteopath",
+    "Otolaryngology",
+    "OutreachServices",
+    "Pathology",
+    "Pediatrics",
+    "Pediatrics-AllergyandImmunology",
+    "Pediatrics-CriticalCare",
+    "Pediatrics-EmergencyMedicine",
+    "Pediatrics-Endocrinology",
+    "Pediatrics-Hematology-Oncology",
+    "Pediatrics-InfectiousDiseases",
+    "Pediatrics-Neurology",
+    "Pediatrics-Pulmonology",
+    "Perinatology",
+    "PhysicalMedicineandRehabilitation",
+    "PhysicianNotFound",
+    "Podiatry",
+    "Proctology",
+    "Psychiatry",
+    "Psychiatry-Addictive",
+    "Psychiatry-Child/Adolescent",
+    "Psychology",
+    "Pulmonology",
+    "Radiologist",
+    "Radiology",
+    "Resident",
+    "Rheumatology",
+    "Speech",
+    "SportsMedicine",
+    "Surgeon",
+    "Surgery-Cardiovascular",
+    "Surgery-Cardiovascular/Thoracic",
+    "Surgery-Colon&Rectal",
+    "Surgery-General",
+    "Surgery-Maxillofacial",
+    "Surgery-Neuro",
+    "Surgery-Pediatric",
+    "Surgery-Plastic",
+    "Surgery-PlasticwithinHeadandNeck",
+    "Surgery-Thoracic",
+    "Surgery-Vascular",
+    "SurgicalSpecialty",
+    "Unknown",
+    "Urology"
+  ],
+  "max_glu_serum": [
+    ">200",
+    ">300",
+    "None",
+    "Norm"
+  ],
+  "A1Cresult": [
+    ">7",
+    ">8",
+    "None",
+    "Norm"
+  ],
+  "metformin": [
+    "Down",
+    "No",
+    "Steady",
+    "Up"
+  ],
+  "repaglinide": [
+    "Down",
+    "No",
+    "Steady",
+    "Up"
+  ],
+  "nateglinide": [
+    "Down",
+    "No",
+    "Steady",
+    "Up"
+  ],
+  "chlorpropamide": [
+    "Down",
+    "No",
+    "Steady",
+    "Up"
+  ],
+  "glimepiride": [
+    "Down",
+    "No",
+    "Steady",
+    "Up"
+  ],
+  "acetohexamide": [
+    "No"
+  ],
+  "glipizide": [
+    "Down",
+    "No",
+    "Steady",
+    "Up"
+  ],
+  "glyburide": [
+    "Down",
+    "No",
+    "Steady",
+    "Up"
+  ],
+  "tolbutamide": [
+    "No",
+    "Steady"
+  ],
+  "pioglitazone": [
+    "Down",
+    "No",
+    "Steady",
+    "Up"
+  ],
+  "rosiglitazone": [
+    "Down",
+    "No",
+    "Steady",
+    "Up"
+  ],
+  "acarbose": [
+    "Down",
+    "No",
+    "Steady",
+    "Up"
+  ],
+  "miglitol": [
+    "Down",
+    "No",
+    "Steady",
+    "Up"
+  ],
+  "troglitazone": [
+    "No",
+    "Steady"
+  ],
+  "tolazamide": [
+    "No",
+    "Steady",
+    "Up"
+  ],
+  "examide": [
+    "No"
+  ],
+  "citoglipton": [
+    "No"
+  ],
+  "insulin": [
+    "Down",
+    "No",
+    "Steady",
+    "Up"
+  ],
+  "glyburide-metformin": [
+    "Down",
+    "No",
+    "Steady",
+    "Up"
+  ],
+  "glipizide-metformin": [
+    "No",
+    "Steady"
+  ],
+  "glimepiride-pioglitazone": [
+    "No",
+    "Steady"
+  ],
+  "metformin-rosiglitazone": [
+    "No",
+    "Steady"
+  ],
+  "metformin-pioglitazone": [
+    "No",
+    "Steady"
+  ],
+  "change": [
+    "Ch",
+    "No"
+  ],
+  "diabetesMed": [
+    "No",
+    "Yes"
+  ],
+  "admission_type_desc": [
+    "Elective",
+    "Emergency",
+    "Newborn",
+    "Not Available",
+    "Not Mapped",
+    "Trauma Center",
+    "Unknown",
+    "Urgent"
+  ],
+  "discharge_disposition_desc": [
+    "Admitted as an inpatient to this hospital",
+    "Discharged to home",
+    "Discharged/transferred to ICF",
+    "Discharged/transferred to SNF",
+    "Discharged/transferred to a federal health care facility.",
+    "Discharged/transferred to a nursing facility certified under Medicaid but not certified under Medicare.",
+    "Discharged/transferred to another short term hospital",
+    "Discharged/transferred to another type of inpatient care institution",
+    "Discharged/transferred to home under care of Home IV provider",
+    "Discharged/transferred to home with home health service",
+    "Discharged/transferred within this institution to Medicare approved swing bed",
+    "Discharged/transferred/referred another institution for outpatient services",
+    "Discharged/transferred/referred to this institution for outpatient services",
+    "Left AMA",
+    "Neonate discharged to another hospital for neonatal aftercare",
+    "Not Mapped",
+    "Still patient or expected to return for outpatient services",
+    "Unknown"
+  ],
+  "admission_source_desc": [
+    "Clinic Referral",
+    "Court/Law Enforcement",
+    "Emergency Room",
+    "Extramural Birth",
+    "HMO Referral",
+    "Normal Delivery",
+    "Not Available",
+    "Not Mapped",
+    "Physician Referral",
+    "Sick Baby",
+    "Transfer from Ambulatory Surgery Center",
+    "Transfer from a Skilled Nursing Facility (SNF)",
+    "Transfer from a hospital",
+    "Transfer from another health care facility",
+    "Transfer from critial access hospital",
+    "Transfer from hospital inpt/same fac reslt in a sep claim",
+    "Unknown"
+  ]
+}
